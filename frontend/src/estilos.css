@@ -1,0 +1,69 @@
+/* Colores de señalización industrial: grafito y amarillo de seguridad. */
+:root {
+  --fondo: #eef0f1;
+  --papel: #ffffff;
+  --tinta: #1d2226;
+  --suave: #5b646b;
+  --linea: #d3d8dc;
+  --amarillo: #f2b705;
+  --amarillo-oscuro: #8a6500;
+  --azul: #1f5c99;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--tinta);
+  background: var(--fondo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.pagina { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  border-bottom: 3px solid var(--tinta); padding-bottom: 12px; }
+h1 { font-size: 26px; margin: 0; letter-spacing: -0.01em; }
+.estado { margin: 0; color: var(--suave); font-size: 14px; }
+main { display: grid; grid-template-columns: 1fr 380px; gap: 28px; margin-top: 28px; }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+
+.conversacion { display: flex; flex-direction: column; align-items: stretch; }
+.micro { align-self: center; width: 132px; height: 132px; border-radius: 50%; border: 6px solid var(--tinta);
+  background: var(--amarillo); cursor: pointer; position: relative; transition: transform .15s; }
+.micro:hover:not(:disabled) { transform: scale(1.03); }
+.micro:focus-visible { outline: 3px solid var(--azul); outline-offset: 4px; }
+.micro:disabled { opacity: .45; cursor: not-allowed; }
+.micro .onda { position: absolute; inset: 38px; border-radius: 50%; background: var(--tinta); }
+.micro.escuchando .onda { animation: latido 1s ease-in-out infinite; }
+.micro.pensando .onda { inset: 50px; border-radius: 4px; }
+@keyframes latido { 50% { inset: 30px; } }
+@media (prefers-reduced-motion: reduce) { .micro.escuchando .onda { animation: none; inset: 30px; } }
+.etiqueta-micro { text-align: center; font-weight: 600; margin: 12px 0 20px; }
+
+.escribir { display: flex; gap: 8px; }
+.escribir input { flex: 1; font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--linea);
+  border-radius: 6px; background: var(--papel); }
+.escribir button { font: inherit; font-weight: 600; padding: 10px 16px; border: 0; border-radius: 6px;
+  background: var(--tinta); color: #fff; cursor: pointer; }
+.escribir button:disabled { opacity: .4; cursor: default; }
+.error { color: #a11d1d; font-weight: 600; }
+
+.turno { background: var(--papel); border: 1px solid var(--linea); border-radius: 8px; padding: 16px 18px;
+  margin-top: 16px; opacity: .75; }
+.turno.actual { opacity: 1; border-left: 6px solid var(--amarillo); }
+.pregunta { margin: 0 0 8px; color: var(--suave); font-size: 14px; }
+.respuesta { margin: 0; font-size: 17px; line-height: 1.5; }
+.cita { display: inline-block; font-size: 13px; font-weight: 600; background: #fff4cc; color: var(--amarillo-oscuro);
+  border-radius: 4px; padding: 0 6px; margin: 0 2px; }
+.fuentes { margin: 12px 0 0; padding-left: 18px; color: var(--suave); font-size: 13px; }
+.fuentes em { font-style: normal; color: var(--azul); }
+
+aside { background: var(--papel); border: 1px solid var(--linea); border-radius: 8px; padding: 16px; align-self: start; }
+aside h2 { font-size: 15px; margin: 0 0 6px; }
+.red { width: 100%; height: auto; }
+.arista { stroke: var(--linea); stroke-width: 1; }
+.arista.activa { stroke: var(--azul); stroke-width: 2; }
+.nodo circle { fill: #c3c9ce; }
+.nodo text { font-size: 9px; fill: var(--suave); }
+.nodo.directo circle { fill: var(--amarillo); stroke: var(--tinta); stroke-width: 1.5; }
+.nodo.directo text, .nodo.enlace text { fill: var(--tinta); font-weight: 600; }
+.nodo.enlace circle { fill: #fff; stroke: var(--azul); stroke-width: 2; }
+.leyenda { font-size: 12px; color: var(--suave); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
+.punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 6px; }
+.punto.directo { background: var(--amarillo); border: 1.5px solid var(--tinta); }
+.punto.enlace { background: #fff; border: 2px solid var(--azul); }
