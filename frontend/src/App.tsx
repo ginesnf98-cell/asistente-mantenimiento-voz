@@ -4,19 +4,28 @@ import { Red } from "./Red";
 
 type Estado = "listo" | "escuchando" | "pensando";
 
-/** Convierte las citas [[Nota]] de la respuesta en etiquetas visibles. */
+/** Convierte las citas [[Nota]] de la respuesta en placas de identificación. */
 function ConCitas({ texto }: { texto: string }) {
   const partes = texto.split(/(\[\[[^\]]+\]\])/g);
   return (
     <p className="respuesta">
       {partes.map((p, i) =>
         p.startsWith("[[") ? (
-          <span key={i} className="cita">{p.slice(2, -2).split(/[|#]/)[0]}</span>
+          <span key={i} className="placa">{p.slice(2, -2).split(/[|#]/)[0]}</span>
         ) : (
           <span key={i}>{p}</span>
         ),
       )}
     </p>
+  );
+}
+
+function Piloto({ encendido, aviso, children }: { encendido: boolean; aviso?: boolean; children: React.ReactNode }) {
+  return (
+    <span className="piloto">
+      <i className={encendido ? "led on" : aviso ? "led aviso" : "led"} aria-hidden="true" />
+      {children}
+    </span>
   );
 }
 
@@ -75,6 +84,21 @@ export default function App() {
     }
   };
 
+  const vozDisponible = salud === null || salud.voz;
+
+  // La barra espaciadora hace de pulsador cuando no se está escribiendo
+  useEffect(() => {
+    const tecla = (ev: KeyboardEvent) => {
+      const destino = ev.target as HTMLElement;
+      if (ev.code !== "Space" || ev.repeat || ["INPUT", "TEXTAREA", "BUTTON"].includes(destino.tagName)) return;
+      if (estado === "pensando" || !vozDisponible) return;
+      ev.preventDefault();
+      void pulsarMicro();
+    };
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  });
+
   const enviarTexto = (ev: React.FormEvent) => {
     ev.preventDefault();
     const t = texto.trim();
@@ -85,30 +109,51 @@ export default function App() {
 
   const ultima = historial[0];
   const etiquetaBoton =
-    estado === "escuchando" ? "Pulsa para terminar" : estado === "pensando" ? "Buscando en las notas…" : "Pulsa y pregunta";
+    estado === "escuchando" ? "Escuchando · pulsa para terminar" : estado === "pensando" ? "Buscando en las notas…" : "Pulsa y pregunta";
 
   return (
     <div className="pagina">
-      <header>
-        <h1>Asistente de mantenimiento</h1>
-        <p className="estado">
-          {salud
-            ? `${salud.notas} notas indexadas · ${salud.voz ? "voz activa" : "sin voz (falta la clave de ElevenLabs)"}`
-            : "Conectando…"}
-        </p>
+      <header className="cabecera">
+        <div className="titulo">
+          <span className="sello" aria-hidden="true" />
+          <h1>Asistente de mantenimiento</h1>
+        </div>
+        <div className="pilotos" aria-live="polite">
+          {salud ? (
+            <>
+              <Piloto encendido>{salud.notas} notas indexadas</Piloto>
+              <Piloto encendido={salud.ia} aviso={!salud.ia}>{salud.ia ? "Claude" : "sin Claude"}</Piloto>
+              <Piloto encendido={salud.voz} aviso={!salud.voz}>{salud.voz ? "voz activa" : "sin voz (falta ElevenLabs)"}</Piloto>
+            </>
+          ) : (
+            <Piloto encendido={false}>Conectando…</Piloto>
+          )}
+        </div>
       </header>
 
       <main>
         <section className="conversacion">
-          <button
-            className={`micro ${estado}`}
-            onClick={pulsarMicro}
-            disabled={estado === "pensando" || (salud !== null && !salud.voz)}
-            aria-label={etiquetaBoton}
-          >
-            <span className="onda" />
-          </button>
-          <p className="etiqueta-micro">{etiquetaBoton}</p>
+          <div className="mando">
+            <div className={`bisel ${estado}`}>
+              <button
+                className={`pulsador ${estado}`}
+                onClick={pulsarMicro}
+                disabled={estado === "pensando" || !vozDisponible}
+                aria-label={etiquetaBoton}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="icono">
+                  <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" />
+                  <path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" />
+                </svg>
+              </button>
+            </div>
+            <div className="mando-texto">
+              <p className="etiqueta-micro">{etiquetaBoton}</p>
+              <p className="ayuda">
+                {vozDisponible ? <><span className="atajo">Atajo: <kbd>Espacio</kbd>. </span>La respuesta se lee en voz alta.</> : "Sin voz configurada: escribe la pregunta."}
+              </p>
+            </div>
+          </div>
 
           <form onSubmit={enviarTexto} className="escribir">
             <input
@@ -116,11 +161,12 @@ export default function App() {
               onChange={(e) => setTexto(e.target.value)}
               placeholder="O escribe: ¿por qué se para el compresor por temperatura?"
               disabled={estado !== "listo"}
+              aria-label="Pregunta escrita"
             />
             <button type="submit" disabled={estado !== "listo" || !texto.trim()}>Preguntar</button>
           </form>
 
-          {error && <p className="error">{error}</p>}
+          {error && <p className="error" role="alert">{error}</p>}
 
           {historial.map((r, i) => (
             <article key={historial.length - i} className={i === 0 ? "turno actual" : "turno"}>
@@ -129,10 +175,10 @@ export default function App() {
               {r.fuentes.length > 0 && (
                 <ul className="fuentes">
                   {r.fuentes.map((f) => (
-                    <li key={`${f.nota}|${f.seccion}`}>
-                      {f.nota}
-                      {f.seccion && f.seccion !== f.nota ? ` › ${f.seccion}` : ""}
-                      {f.via && <em> · enlazada desde {f.via}</em>}
+                    <li key={`${f.nota}|${f.seccion}`} className={f.via ? "via" : "directa"}>
+                      <span className="nota">{f.nota}</span>
+                      {f.seccion && f.seccion !== f.nota && <span className="seccion"> › {f.seccion}</span>}
+                      {f.via && <span className="enlace"> · enlazada desde {f.via}</span>}
                     </li>
                   ))}
                 </ul>
@@ -141,12 +187,15 @@ export default function App() {
           ))}
         </section>
 
-        <aside>
-          <h2>Tus notas</h2>
+        <aside className="sinoptico">
+          <div className="sinoptico-cab">
+            <h2>Red de notas</h2>
+            <span className="mono">{grafo ? `${grafo.nodos.length} nodos · ${grafo.aristas.length} enlaces` : ""}</span>
+          </div>
           <Red grafo={grafo} fuentes={ultima?.fuentes ?? []} />
           <p className="leyenda">
-            <span className="punto directo" /> encontrada en la búsqueda
-            <span className="punto enlace" /> encontrada siguiendo un enlace
+            <span><i className="punto directo" /> encontrada en la búsqueda</span>
+            <span><i className="punto enlace" /> encontrada siguiendo un enlace</span>
           </p>
         </aside>
       </main>

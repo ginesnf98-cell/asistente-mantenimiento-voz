@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/portada.png" width="100%" alt="Asistente de mantenimiento por voz: un pulsador amarillo de máquina con un micrófono y las notas citadas como placas"></p>
+
 # Asistente de mantenimiento por voz
 
 **Pregúntale en voz alta a tus notas de Obsidian.** Un técnico pulsa un botón, pregunta «¿por qué salta sobretensión en el variador al frenar?» y el asistente busca en la bóveda, sigue los enlaces entre notas como en la vista de grafo, responde con Claude citando de qué nota sale cada dato y lo dice en voz alta con ElevenLabs.
@@ -5,7 +7,7 @@
 *English summary: a voice assistant for industrial maintenance. Your Obsidian vault is the index: BM25 search over note sections plus expansion through the `[[wikilink]]` graph. Claude answers only from the retrieved notes and cites them; citations to notes that don't exist are stripped by code. ElevenLabs Scribe transcribes the question and ElevenLabs TTS speaks the answer. FastAPI backend, React + TypeScript frontend.*
 
 ![Interfaz del asistente](docs/captura.png)
-<sub>Interfaz con la bóveda de ejemplo. La respuesta de la captura está simulada (sin claves de API).</sub>
+<sub>Interfaz con la bóveda de ejemplo: pulsador iluminado (o barra espaciadora), pilotos de estado, citas como placas y la red de notas como un sinóptico. La respuesta y el estado de la captura están simulados (sin claves de API).</sub>
 
 ## Por qué
 
